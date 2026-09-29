@@ -28,7 +28,7 @@ async def generate_presentation_json(req: PresentationRequest):
         ]
     }}
     """
-    data = await generate_ai_material(prompt, provider=req.provider, model_name=req.model_name)
+    data = await generate_ai_material(prompt, provider="gemini", model_name=req.model_name)
     
     if "topic" not in data:
         data["topic"] = req.topic

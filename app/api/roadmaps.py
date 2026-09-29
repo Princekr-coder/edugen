@@ -32,5 +32,5 @@ async def generate_study_roadmap(req: RoadmapRequest):
         "tips_for_success": ["Tip 1", "Tip 2"]
     }}
     """
-    data = await generate_ai_material(prompt, provider=req.provider, model_name=req.model_name)
+    data = await generate_ai_material(prompt, provider="gemini", model_name=req.model_name)
     return RoadmapResponse(**data)

@@ -3,12 +3,20 @@ from app.schemas.study import (
     StudyMaterialRequest, ConceptNote, RevisionSummary, FlashcardSetResponse
 )
 from app.services.ai_service import generate_ai_material
+from app.services.pdf_service import PDFService
 
 router = APIRouter(prefix="/notes_summary", tags=["Notes & Summaries"])
 
 @router.post("/notes", response_model=ConceptNote, summary="Generate Detailed Concept Notes")
 async def generate_concept_notes(req: StudyMaterialRequest):
+    pdf_context = PDFService.extract_context_from_exam(req.target_exam, max_chars=10000)
+    
     prompt = f"""
+    Using the curriculum resource context below:
+    --- SYLLABUS CONTEXT ---
+    {pdf_context[:5000]}
+    --- END CONTEXT ---
+
     Generate comprehensive concept study notes for:
     Subject: {req.subject}
     Chapter: {req.chapter}
@@ -18,14 +26,14 @@ async def generate_concept_notes(req: StudyMaterialRequest):
 
     Format output as JSON matching:
     {{
-        "title": "Topic Title",
+        "title": "{req.chapter} - Concept Notes",
         "key_takeaways": ["takeaway 1", "takeaway 2"],
         "content_markdown": "Markdown detailed study content with equations...",
         "formulas_or_key_points": ["formula 1", "key point 2"],
         "real_world_applications": ["application 1"]
     }}
     """
-    data = await generate_ai_material(prompt, provider=req.provider, model_name=req.model_name)
+    data = await generate_ai_material(prompt, provider="gemini", model_name=req.model_name)
     return ConceptNote(**data)
 
 @router.post("/summary", response_model=RevisionSummary, summary="Generate Quick Revision Summary")
@@ -47,7 +55,7 @@ async def generate_revision_summary(req: StudyMaterialRequest):
         "formulas_cheat_sheet": ["formula 1"]
     }}
     """
-    data = await generate_ai_material(prompt, provider=req.provider, model_name=req.model_name)
+    data = await generate_ai_material(prompt, provider="gemini", model_name=req.model_name)
     return RevisionSummary(**data)
 
 @router.post("/flashcards", response_model=FlashcardSetResponse, summary="Generate Q&A Flashcard Deck")
@@ -68,7 +76,7 @@ async def generate_flashcards(req: StudyMaterialRequest):
         ]
     }}
     """
-    data = await generate_ai_material(prompt, provider=req.provider, model_name=req.model_name)
+    data = await generate_ai_material(prompt, provider="gemini", model_name=req.model_name)
     if "flashcards" not in data:
         data = {
             "subject": req.subject,
