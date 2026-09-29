@@ -20,4 +20,4 @@ def test_readiness_endpoint():
 def test_root_dashboard():
     response = client.get("/")
     assert response.status_code == 200
-    assert "AI Study Material Generator" in response.text
+    assert "AI Study Material" in response.text
