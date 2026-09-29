@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Material Generator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Marked Markdown Parser CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-indigo-500/25">
+                    <i class="fa-solid me-0 fa-brain"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-white to-slate-400 bg-clip-text text-transparent">AI Study Material Generator</h1>
+                    <p class="text-xs text-indigo-400 font-medium">FastAPI • Gemini API • OpenAI</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <a href="/docs" target="_blank" class="px-3.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition flex items-center space-x-1.5 border border-slate-700">
+                    <i class="fa-solid fa-code"></i>
+                    <span>Swagger API Docs</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Left Column: Controls & Input Form -->
+        <div class="lg:col-span-5 space-y-6">
+            
+            <!-- AI Provider & Global Settings -->
+            <div class="bg-slate-850 bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl space-y-4">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 flex items-center space-x-2">
+                    <i class="fa-solid fa-sliders text-indigo-400"></i>
+                    <span>Engine Configuration</span>
+                </h2>
+                
+                <div class="grid grid-cols-2 gap-3">
+                    <label class="cursor-pointer">
+                        <input type="radio" name="provider" value="gemini" checked class="peer sr-only">
+                        <div class="p-3 rounded-xl border border-slate-800 bg-slate-900/60 peer-checked:border-indigo-500 peer-checked:bg-indigo-950/30 transition text-center space-y-1">
+                            <i class="fa-solid fa-wand-magic-sparkles text-indigo-400 text-lg"></i>
+                            <div class="text-xs font-bold text-slate-200">Google Gemini</div>
+                            <div class="text-[10px] text-slate-400">gemini-2.5-flash</div>
+                        </div>
+                    </label>
+                    <label class="cursor-pointer">
+                        <input type="radio" name="provider" value="openai" class="peer sr-only">
+                        <div class="p-3 rounded-xl border border-slate-800 bg-slate-900/60 peer-checked:border-purple-500 peer-checked:bg-purple-950/30 transition text-center space-y-1">
+                            <i class="fa-solid fa-bolt text-purple-400 text-lg"></i>
+                            <div class="text-xs font-bold text-slate-200">OpenAI</div>
+                            <div class="text-[10px] text-slate-400">gpt-4o-mini</div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Material Type Selector -->
+            <div class="bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl space-y-4">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 flex items-center space-x-2">
+                    <i class="fa-solid fa-layer-group text-indigo-400"></i>
+                    <span>Generation Target</span>
+                </h2>
+                
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="setTab('notes')" id="btn-notes" class="tab-btn px-3 py-2.5 rounded-xl border border-indigo-500 bg-indigo-950/40 text-indigo-300 font-semibold text-xs flex items-center space-x-2 transition">
+                        <i class="fa-solid fa-book-open"></i><span>Notes</span>
+                    </button>
+                    <button onclick="setTab('summary')" id="btn-summary" class="tab-btn px-3 py-2.5 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 font-semibold text-xs flex items-center space-x-2 transition hover:bg-slate-800">
+                        <i class="fa-solid fa-file-contract"></i><span>Summary</span>
+                    </button>
+                    <button onclick="setTab('quiz')" id="btn-quiz" class="tab-btn px-3 py-2.5 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 font-semibold text-xs flex items-center space-x-2 transition hover:bg-slate-800">
+                        <i class="fa-solid fa-circle-question"></i><span>Quiz / MCQs</span>
+                    </button>
+                    <button onclick="setTab('roadmap')" id="btn-roadmap" class="tab-btn px-3 py-2.5 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 font-semibold text-xs flex items-center space-x-2 transition hover:bg-slate-800">
+                        <i class="fa-solid fa-route"></i><span>Roadmap</span>
+                    </button>
+                    <button onclick="setTab('paper')" id="btn-paper" class="tab-btn px-3 py-2.5 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 font-semibold text-xs flex items-center space-x-2 transition hover:bg-slate-800">
+                        <i class="fa-solid fa-file-pen"></i><span>Exam Paper</span>
+                    </button>
+                    <button onclick="setTab('presentation')" id="btn-presentation" class="tab-btn px-3 py-2.5 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 font-semibold text-xs flex items-center space-x-2 transition hover:bg-slate-800">
+                        <i class="fa-solid fa-file-powerpoint"></i><span>PPT Slides</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Input Fields Form -->
+            <form id="gen-form" onsubmit="handleGenerate(event)" class="bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl space-y-4">
+                
+                <div class="space-y-1">
+                    <label class="text-xs font-semibold text-slate-300">Subject</label>
+                    <input type="text" id="subject" value="Physics" required class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 text-sm focus:border-indigo-500 focus:outline-none">
+                </div>
+
+                <div class="space-y-1" id="field-chapter">
+                    <label class="text-xs font-semibold text-slate-300">Chapter / Module</label>
+                    <input type="text" id="chapter" value="Electromagnetism" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 text-sm focus:border-indigo-500 focus:outline-none">
+                </div>
+
+                <div class="space-y-1" id="field-topic">
+                    <label class="text-xs font-semibold text-slate-300">Specific Topic (Optional)</label>
+                    <input type="text" id="topic" value="Faraday's Law of Induction" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 text-sm focus:border-indigo-500 focus:outline-none">
+                </div>
+
+                <div class="space-y-1" id="field-exam">
+                    <label class="text-xs font-semibold text-slate-300">Target Exam / Standard</label>
+                    <select id="target_exam" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-200 text-sm focus:border-indigo-500 focus:outline-none">
+                        <option value="Class 12th CBSE Physics">Class 12th CBSE Physics</option>
+                        <option value="Class 12th CBSE Chemistry">Class 12th CBSE Chemistry</option>
+                        <option value="JEE Main">JEE Main</option>
+                        <option value="NEET">NEET</option>
+                    </select>
+                </div>
+
+                <button type="submit" id="btn-submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-sparkles"></i>
+                    <span>Generate AI Study Material</span>
+                </button>
+            </form>
+        </div>
+
+        <!-- Right Column: Results & Interactive Output -->
+        <div class="lg:col-span-7 flex flex-col space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-sm font-bold uppercase tracking-wider text-slate-400 flex items-center space-x-2">
+                    <i class="fa-solid fa-laptop-code text-indigo-400"></i>
+                    <span>Generated Output</span>
+                </h2>
+                
+                <div class="flex items-center space-x-2">
+                    <button onclick="downloadPPTX()" id="btn-dl-ppt" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center space-x-1.5 shadow">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Download .PPTX</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex-1 bg-slate-950 p-6 rounded-2xl border border-slate-800 shadow-xl overflow-y-auto min-h-[500px] flex flex-col" id="output-box">
+                <div class="m-auto text-center space-y-3 text-slate-500" id="placeholder">
+                    <i class="fa-solid fa-wand-magic-sparkles text-4xl text-slate-700"></i>
+                    <p class="text-sm">Select your parameters on the left and click <strong>Generate</strong> to generate study notes, summaries, or quizzes.</p>
+                </div>
+
+                <div id="loading" class="hidden m-auto text-center space-y-4">
+                    <div class="w-12 h-12 border-4 border-indigo-500/30 border-t-indigo-500 rounded-full animate-spin mx-auto"></div>
+                    <p class="text-sm text-indigo-400 font-semibold animate-pulse">Generating study content with AI...</p>
+                </div>
+
+                <div id="result-content" class="hidden space-y-6 text-slate-200">
+                    <!-- Rendered HTML / Markdown output -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        let currentTab = 'notes';
+
+        function setTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = 'tab-btn px-3 py-2.5 rounded-xl border border-slate-800 bg-slate-900 text-slate-400 font-semibold text-xs flex items-center space-x-2 transition hover:bg-slate-800';
+            });
+            const activeBtn = document.getElementById(`btn-${tab}`);
+            if(activeBtn) {
+                activeBtn.className = 'tab-btn px-3 py-2.5 rounded-xl border border-indigo-500 bg-indigo-950/40 text-indigo-300 font-semibold text-xs flex items-center space-x-2 transition';
+            }
+            
+            // Toggle download button visibility
+            const dlBtn = document.getElementById('btn-dl-ppt');
+            if(tab === 'presentation') {
+                dlBtn.classList.remove('hidden');
+            } else {
+                dlBtn.classList.add('hidden');
+            }
+        }
+
+        async function handleGenerate(e) {
+            e.preventDefault();
+            const provider = document.querySelector('input[name="provider"]:checked').value;
+            const subject = document.getElementById('subject').value;
+            const chapter = document.getElementById('chapter').value;
+            const topic = document.getElementById('topic').value;
+            const target_exam = document.getElementById('target_exam').value;
+
+            document.getElementById('placeholder').classList.add('hidden');
+            document.getElementById('result-content').classList.add('hidden');
+            document.getElementById('loading').classList.remove('hidden');
+
+            try {
+                let url = '/api/v1/notes_summary/notes';
+                let payload = { subject, chapter, topic, target_exam, provider };
+
+                if (currentTab === 'summary') {
+                    url = '/api/v1/notes_summary/summary';
+                } else if (currentTab === 'quiz') {
+                    url = '/api/v1/quiz/generate';
+                    payload = { subject, chapter, topic, difficulty: 'Medium', num_questions: 5, provider };
+                } else if (currentTab === 'roadmap') {
+                    url = '/api/v1/roadmap/generate';
+                    payload = { exam: target_exam, subject, days_available: 30, hours_per_day: 4.0, provider };
+                } else if (currentTab === 'paper') {
+                    url = '/api/v1/paper/generate';
+                    payload = { exam: target_exam, language: 'English', num_questions: 25, provider };
+                } else if (currentTab === 'presentation') {
+                    url = '/api/v1/presentation/generate';
+                    payload = { topic: topic || chapter || 'Study Topic', subject, num_slides: 5, provider };
+                }
+
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const data = await res.json();
+                renderOutput(data);
+
+            } catch (err) {
+                console.error(err);
+                document.getElementById('result-content').innerHTML = `<div class="p-4 rounded-xl bg-red-950/40 border border-red-800 text-red-300">Failed to generate content. ${err.message}</div>`;
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('result-content').classList.remove('hidden');
+            }
+        }
+
+        function renderOutput(data) {
+            const container = document.getElementById('result-content');
+            
+            if(currentTab === 'notes') {
+                container.innerHTML = `
+                    <div class="space-y-4">
+                        <h3 class="text-2xl font-extrabold text-white">${data.title || 'Study Notes'}</h3>
+                        
+                        <div class="p-4 rounded-xl bg-indigo-950/30 border border-indigo-800/50 space-y-2">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-indigo-400">Key Takeaways</h4>
+                            <ul class="list-disc list-inside text-sm space-y-1 text-slate-300">
+                                ${(data.key_takeaways || []).map(t => `<li>${t}</li>`).join('')}
+                            </ul>
+                        </div>
+
+                        <div class="prose prose-invert max-w-none text-slate-200">
+                            ${marked.parse(data.content_markdown || '')}
+                        </div>
+
+                        <div class="p-4 rounded-xl bg-purple-950/30 border border-purple-800/50 space-y-2">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-purple-400">Formulas & Core Rules</h4>
+                            <ul class="list-disc list-inside text-sm space-y-1 text-slate-300">
+                                ${(data.formulas_or_key_points || []).map(f => `<li><code>${f}</code></li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            } else if(currentTab === 'quiz') {
+                container.innerHTML = `
+                    <div class="space-y-6">
+                        <div class="border-b border-slate-800 pb-4">
+                            <h3 class="text-xl font-bold text-white">${data.title}</h3>
+                            <p class="text-xs text-slate-400">${data.total_questions} Questions • Difficulty: ${data.difficulty}</p>
+                        </div>
+                        <div class="space-y-4">
+                            ${(data.questions || []).map((q, idx) => `
+                                <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 space-y-3">
+                                    <div class="font-semibold text-sm text-slate-100">Q${idx+1}. ${q.question}</div>
+                                    <div class="grid grid-cols-2 gap-2 text-xs">
+                                        ${(q.options || []).map(opt => `
+                                            <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 ${opt === q.correct_answer ? 'border-emerald-500/50 bg-emerald-950/20 text-emerald-300 font-bold' : 'text-slate-300'}">
+                                                ${opt}
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                    <div class="text-xs text-slate-400 bg-slate-950/50 p-2.5 rounded-lg border border-slate-850">
+                                        <span class="font-bold text-slate-300">Explanation:</span> ${q.explanation}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `<pre class="bg-slate-900 p-4 rounded-xl border border-slate-800 text-xs overflow-x-auto text-indigo-300">${JSON.stringify(data, null, 2)}</pre>`;
+            }
+        }
+
+        async function downloadPPTX() {
+            const subject = document.getElementById('subject').value;
+            const chapter = document.getElementById('chapter').value;
+            const topic = document.getElementById('topic').value || chapter || 'Study Topic';
+            const provider = document.querySelector('input[name="provider"]:checked').value;
+
+            const res = await fetch('/api/v1/presentation/download', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ topic, subject, num_slides: 5, provider })
+            });
+
+            const blob = await res.blob();
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${topic.replace(/\s+/g, '_')}_presentation.pptx`;
+            a.click();
+        }
+    </script>
+</body>
+</html>
