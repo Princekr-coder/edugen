@@ -1,6 +1,8 @@
 # EduGen AI — AI Study Material Generator
 
-A full-stack, syllabus-aware **AI Study Material Generator** built with **Quart (async Python ASGI)**, **Vite**, and the **Google Gemini API**. It transforms official exam syllabi, past-year question papers, and user-uploaded PDFs/DOCX files into interactive quizzes, mock exam papers, weightage analytics, phased study roadmaps, and PowerPoint slide decks.
+**Live Demo:** [https://edugen-ai-study-generator.onrender.com](https://edugen-ai-study-generator.onrender.com) *(hosted on Render Free Tier — first load after idle may take ~30–50s to wake up)*
+
+A full-stack, syllabus-aware **AI Study Material Generator** built with **Quart (async Python ASGI)**, **Vite**, and the **Google Gemini API**. It transforms official exam syllabi, past-year question papers, and user-uploaded PDFs/DOCX files into interactive quizzes, mock exam papers, weightage analytics, phased study roadmaps, PowerPoint slide decks, and multi-turn AI tutoring.
 
 ---
 
