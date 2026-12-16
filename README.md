@@ -1,154 +1,93 @@
-# AI Study Material Generator (FastAPI + Gemini API + OpenAI)
+# EduGen AI — AI Study Material Generator
 
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.110.0-009688.svg?style=flat&logo=FastAPI&logoColor=white)](https://fastapi.tiangolo.com)
-[![Google Gemini API](https://img.shields.io/badge/Google_Gemini_API-2.5_Flash-4285F4.svg?style=flat&logo=google&logoColor=white)](https://ai.google.dev)
-[![OpenAI API](https://img.shields.io/badge/OpenAI_API-GPT--4o_Mini-412991.svg?style=flat&logo=openai&logoColor=white)](https://platform.openai.com)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED.svg?style=flat&logo=docker&logoColor=white)](https://www.docker.com)
-[![Python 3.11](https://img.shields.io/badge/Python-3.11+-3776AB.svg?style=flat&logo=python&logoColor=white)](https://www.python.org)
-
-An **industry-ready, production-grade AI Study Material Generator** backend and web application built with **FastAPI**, **Google Gemini API**, and **OpenAI API**.
-
-Generates comprehensive concept notes, quick revision summaries, Q&A flashcards, MCQ quizzes with answer explanations, personalized study roadmaps, complete exam question papers (CBSE Class 12, JEE Main, NEET), and downloadable PowerPoint slide presentations (`.pptx`).
+A full-stack, syllabus-aware **AI Study Material Generator** built with **Quart (async Python ASGI)**, **Vite**, and the **Google Gemini API**. It transforms official exam syllabi, past-year question papers, and user-uploaded PDFs/DOCX files into interactive quizzes, mock exam papers, weightage analytics, phased study roadmaps, and PowerPoint slide decks.
 
 ---
 
-## 🌟 Key Features
+## Features
 
-- ⚡ **High-Performance FastAPI Core**: Asynchronous routes, Pydantic v2 schemas, CORS middleware, and automatic OpenAPI / Swagger interactive API docs (`/docs`).
-- 🤖 **Dual AI Engine Provider**: Switch seamlessly between **Google Gemini API** (`gemini-2.5-flash`, `gemini-1.5-pro`) and **OpenAI API** (`gpt-4o-mini`, `gpt-4o`).
-- 📝 **Notes & Revision Summaries**: Markdown concept notes with key takeaways, formulas, and real-world applications.
-- 🎯 **Quizzes & MCQs Generator**: Dynamic quiz questions with options, correct answer keys, and step-by-step explanations.
-- 🗺️ **Personalized Revision Roadmaps**: Custom revision schedules based on days remaining and daily target study hours.
-- 📄 **Official Exam Question Papers**: Generates exam papers adhering to official CBSE Class 12th Physics/Chemistry, JEE Main, and NEET patterns.
-- 📊 **PowerPoint Presentation Generator**: Generates and downloads widescreen `.pptx` presentation slide decks directly.
-- 🐳 **Docker & Production Ready**: Pre-configured `Dockerfile`, `docker-compose.yml`, health checks (`/health`, `/ready`), and `pydantic-settings` environment configuration.
-- 🎨 **Modern Interactive Web UI**: Single page responsive dashboard built with Tailwind CSS.
+- **AI Study Tutor Chatbot** (`/api/chat/ask`)
+  - Multi-turn conversational tutor supporting Step-by-Step, Quick Revision, and Socratic Hint modes, grounded in exam syllabi (`QP Params`) or uploaded PDF/DOCX/TXT study notes.
+- **Smart Quiz Generator** (`/api/quiz/*`, `/api/weightage/weightage_analysis_json`)
+  - Interactive MCQ player with live score tracking, immediate answer feedback, and step-by-step explanations.
+  - Supports **Exam & Past-Paper Weighted**, **Topic/Chapter Drill**, and **Uploaded PDF/DOCX** modes, plus `.docx` and `.pptx` export.
+- **Exam-Accurate Question Paper Generator** (`/api/paper/generate_paper`)
+  - Generates sectioned mock papers matching official exam blueprints (`JEE Main`, `NEET`, `Class 12th CBSE Physics`, `Class 12th CBSE Chemistry`, `Class 10th CBSE Science`, `GATE CSE`, `UPSC Prelims`, `CAT`, `Bank PO Prelims`) or dynamically inferred structures from uploaded documents.
+  - Exports formatted `.docx` papers with optional answer keys in Quick Practice or Full Pattern modes.
+- **Syllabus & Weightage Analyzer** (`/api/weightage/*`)
+  - Breaks down chapters, topics, subtopics, importance tiers (`High` / `Medium` / `Low`), and question-type distributions (Theoretical, Numerical, Case Study, etc.), with interactive charts and downloadable ReportLab PDF reports.
+- **Personalized Study Roadmap Planner** (`/api/roadmap/*`)
+  - Generates phase-by-phase preparation schedules tailored to target exam date and daily study hours—rendered as an interactive timeline or exported to `.pdf` / `.docx`.
+- **AI Slide Deck Studio** (`/api/ppt_manual/*`, `/api/ppt_pdf/*`)
+  - Builds structured widescreen PowerPoint (`.pptx`) decks from either a topic prompt or an uploaded study document.
 
 ---
 
-## 🚀 Quick Start Guide
+## Tech Stack
 
-### 1. Prerequisites
-- Python 3.10+
-- Pip / Virtualenv
-- (Optional) Docker & Docker Compose
+- **Backend**: Python, Quart (ASGI), Hypercorn, `google-generativeai`, `PyPDF2`, `python-docx`, `python-pptx`, `reportlab`
+- **Frontend**: Vite, Vanilla ES Modules, Lucide Icons, Motion
+- **Deployment**: Multi-stage Docker build (Node builds `frontend/dist`, Python/Hypercorn serves both API and SPA), Render (`render.yaml`), and Docker Compose.
 
-### 2. Local Installation
+---
 
+## Quick Start (Local Development)
+
+### 1. Configure Environment Variables
 ```bash
-# Clone repository
-git clone https://github.com/Princekr-coder/zortus-ml.git
-cd ai-study-material-generator
+cp .env.example .env
+# Add your GEMINI_API_KEY to .env
+```
 
-# Create virtual environment
-python3 -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-
-# Install dependencies
+### 2. Backend Setup
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 3. Environment Setup
+### 3. Frontend Setup & Build
+```bash
+cd frontend
+npm install
+npm run build
+cd ..
+```
 
-Copy `.env.example` to `.env` and insert your API keys:
+### 4. Run the Application
+**Single-server production mode** (serves API + built UI on `http://127.0.0.1:5000`):
+```bash
+./run.sh
+```
+
+**Hot-reload development mode** (two terminals):
+```bash
+# Terminal 1: Backend
+source .venv/bin/activate
+cd "Flask Apps" && hypercorn flask_master:app --reload --bind 127.0.0.1:5000
+
+# Terminal 2: Frontend
+cd frontend && npm run dev
+```
+
+---
+
+## Running Tests
 
 ```bash
-cp .env.example .env
+.venv/bin/python -m unittest discover -s tests -v
 ```
 
-Edit `.env`:
-```env
-PROJECT_NAME="AI Study Material Generator API"
-PORT=8000
-DEBUG=True
+---
 
-# Insert your API keys
-GEMINI_API_KEY="your_google_gemini_api_key"
-OPENAI_API_KEY="your_openai_api_key"
+## Deployment
 
-DEFAULT_PROVIDER="gemini"
-```
-
-### 4. Running the Application
-
+### Docker / Docker Compose
 ```bash
-uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+cp .env.example .env  # Set GEMINI_API_KEY
+docker compose up --build
 ```
+The app will be available at `http://localhost:5000` with health check at `/api/health`.
 
-- **Interactive Web Dashboard**: [http://localhost:8000](http://localhost:8000)
-- **Interactive Swagger API Docs**: [http://localhost:8000/docs](http://localhost:8000/docs)
-- **ReDoc API Documentation**: [http://localhost:8000/redoc](http://localhost:8000/redoc)
-
----
-
-## 🐳 Docker Deployment
-
-To run using Docker Compose:
-
-```bash
-docker-compose up -d --build
-```
-
-Access the service at `http://localhost:8000`.
-
----
-
-## 🧪 Running Automated Tests
-
-Run the test suite using `pytest`:
-
-```bash
-pytest -v
-```
-
----
-
-## 📑 API Endpoints Summary
-
-| Method | Endpoint | Description |
-| :--- | :--- | :--- |
-| `GET` | `/` | Web Dashboard UI |
-| `GET` | `/health` | Application Health Status |
-| `GET` | `/ready` | Readiness check & API keys validation |
-| `POST` | `/api/v1/notes_summary/notes` | Generate Markdown Study Notes |
-| `POST` | `/api/v1/notes_summary/summary` | Generate Quick Revision Cheat-sheet |
-| `POST` | `/api/v1/notes_summary/flashcards` | Generate Q&A Flashcard Deck |
-| `POST` | `/api/v1/quiz/generate` | Generate MCQ Quiz with Explanations |
-| `POST` | `/api/v1/roadmap/generate` | Generate Personalized Study Plan |
-| `POST` | `/api/v1/paper/generate` | Generate Full Model Question Paper |
-| `POST` | `/api/v1/presentation/generate` | Generate Presentation Slides JSON |
-| `POST` | `/api/v1/presentation/download` | Download `.pptx` Presentation File |
-
----
-
-## 📂 Project Structure
-
-```
-ai-study-material-generator/
-├── app/
-│   ├── main.py                  # FastAPI Entrypoint & Middleware
-│   ├── config.py                # Pydantic Settings
-│   ├── api/                     # REST API Routers
-│   │   ├── notes.py
-│   │   ├── quizzes.py
-│   │   ├── roadmaps.py
-│   │   ├── papers.py
-│   │   ├── presentations.py
-│   │   └── router.py
-│   ├── schemas/                 # Pydantic Models & Schemas
-│   ├── services/                # Gemini & OpenAI Service Integrations
-│   ├── static/                  # Static UI Assets
-│   └── templates/               # Jinja2 HTML Templates
-├── data/                        # Exam Syllabus & PDF Data
-├── tests/                       # Automated Pytest Test Suite
-├── Dockerfile                   # Multi-stage Containerfile
-├── docker-compose.yml           # Compose Orchestration
-├── requirements.txt             # Dependency Definitions
-└── README.md                    # Project Documentation
-```
-
----
-
-## 🛡️ License
-
-This project is open-source and available under the [MIT License](LICENSE).
+### Render (One-Click Blueprint)
+Push this repository to GitHub and connect it in Render using the included `render.yaml`, then set `GEMINI_API_KEY` in the Render environment dashboard.

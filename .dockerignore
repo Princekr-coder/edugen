@@ -1,0 +1,13 @@
+.git/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+Outputs/
+tests/
+frontend/node_modules/
+frontend/dist/
+.DS_Store
+*.log
