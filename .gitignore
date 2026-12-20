@@ -10,3 +10,5 @@ frontend/dist/
 Outputs/
 *.egg-info/
 .DS_Store
+.vercel
+.env*

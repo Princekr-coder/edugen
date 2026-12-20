@@ -1,6 +1,6 @@
 # EduGen AI — AI Study Material Generator
 
-**Live Demo:** [https://edugen-ai-study-generator.onrender.com](https://edugen-ai-study-generator.onrender.com) *(hosted on Render Free Tier — first load after idle may take ~30–50s to wake up)*
+**Live Demo:** [https://edugen-lilac.vercel.app](https://edugen-lilac.vercel.app) *(Vercel)* · [https://edugen-ai-study-generator.onrender.com](https://edugen-ai-study-generator.onrender.com) *(Render Free Tier — first load after idle may take ~30–50s to wake up)*
 
 A full-stack, syllabus-aware **AI Study Material Generator** built with **Quart (async Python ASGI)**, **Vite**, and the **Google Gemini API**. It transforms official exam syllabi, past-year question papers, and user-uploaded PDFs/DOCX files into interactive quizzes, mock exam papers, weightage analytics, phased study roadmaps, PowerPoint slide decks, and multi-turn AI tutoring.
 
@@ -90,6 +90,9 @@ cp .env.example .env  # Set GEMINI_API_KEY
 docker compose up --build
 ```
 The app will be available at `http://localhost:5000` with health check at `/api/health`.
+
+### Vercel (Container Image)
+This repository includes `Dockerfile.vercel` and `.vercelignore` for zero-config container deployment on Vercel. Import the repo in Vercel (or run `vercel --prod` locally) and set `GEMINI_API_KEY` in the project environment variables.
 
 ### Render (One-Click Blueprint)
 Push this repository to GitHub and connect it in Render using the included `render.yaml`, then set `GEMINI_API_KEY` in the Render environment dashboard.

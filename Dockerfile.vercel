@@ -1,0 +1,27 @@
+# Stage 1: Build Vite frontend
+FROM node:20-alpine AS frontend-builder
+WORKDIR /app/frontend
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+# Stage 2: Python ASGI runtime serving API + frontend/dist on Vercel
+FROM python:3.13-slim
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PORT=80
+
+WORKDIR /app
+
+COPY requirements.txt ./
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY ["Flask Apps", "./Flask Apps"]
+COPY ["QP Params", "./QP Params"]
+COPY Templates ./Templates
+COPY --from=frontend-builder /app/frontend/dist ./frontend/dist
+
+EXPOSE 80
+
+CMD ["sh", "-c", "cd 'Flask Apps' && exec hypercorn flask_master:app --bind 0.0.0.0:${PORT:-80}"]
